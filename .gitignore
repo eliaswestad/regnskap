@@ -1,0 +1,14 @@
+# Regnskapsdata og eksporter skal aldri i git (repoet er offentlig)
+data/
+arkiv/
+
+# Hemmeligheter og lokale innstillinger
+.env*
+.claude/settings.local.json
+
+# Egne notater
+reports/
+research_notes/
+
+node_modules/
+.DS_Store

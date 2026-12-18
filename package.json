@@ -1,0 +1,5 @@
+{
+  "name": "regnskap",
+  "private": true,
+  "scripts": { "start": "node server.js", "import": "node importer.js", "test": "node --check public/app.js && node --test test/*.test.js" }
+}

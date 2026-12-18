@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Bilag og regnskap for enkeltpersonforetak.">
+<meta name="robots" content="noindex">
+<title>Regnskap</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%235e6ad2'/%3E%3Cpath d='M4.5 5.5h7M4.5 8h7M4.5 10.5h4' stroke='%23fff' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="laster" role="status">Laster …</div>
+<div id="app" hidden>
+  <nav id="side" aria-label="Meny"></nav>
+  <main>
+    <header id="topp"></header>
+    <div id="innhold"></div>
+  </main>
+  <section id="panel" aria-label="Detaljer" hidden></section>
+</div>
+<div id="login" hidden></div>
+<div id="modal" role="dialog" aria-modal="true" hidden></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<noscript>Regnskap trenger JavaScript for å virke.</noscript>
+<!-- Låst til én versjon og sjekket mot fingeravtrykk, så en endret fil hos CDN-en ikke kjøres. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1" integrity="sha384-V+KTTH5qFQ2FKXkwDJbJkd5KhuoOBeWMCGwL6IS/ahG129RyLqS6OGJVfo2DPCyJ" crossorigin="anonymous"></script>
+<script src="bokforing.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
