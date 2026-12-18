@@ -125,6 +125,7 @@ td.bar { width: 34%; padding-left: 24px !important; }
 .termin h3 .merke { margin-left: auto; max-width: none; white-space: normal; text-align: right; }
 .termin p { padding: 8px 0; border-bottom: 1px solid var(--kant); }
 .termin .sum td { font-weight: 600; border-bottom: 0; }
+.termin .knapp { margin-top: 4px; }
 .merke.rod { color: var(--rod); }
 
 /* Arkiv */

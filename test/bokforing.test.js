@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('fs'), path = require('path');
-const { lagLinjer, avled, r2, mvaTerminer } = require('../public/bokforing.js');
+const { lagLinjer, avled, r2, mvaTerminer, mvaAvslutning } = require('../public/bokforing.js');
 
 const sum = (l, felt) => r2(l.reduce((s, x) => s + x[felt], 0));
 const skjema = o => ({ type: 'kostnad', tekst: 'Test', belop: 1250, mvaSats: 25, konto: '6551', betaltFra: '1921', ...o });
@@ -93,4 +93,30 @@ test('MVA per termin stemmer med Conta sine avslutninger for 2024', { skip: !fs.
     assert.ok(t.avsluttet, `termin ${t.nr} er avsluttet`);
     assert.ok(Math.abs(t.aBetale - t.oppgjort) < 1, `termin ${t.nr}: regnet ${t.aBetale}, Conta ${t.oppgjort}`);
   }
+});
+
+const termin = (utg, inn) => ({ utg: { 25: utg, 15: 0, 12: 0 }, inn: { 25: inn, 15: 0, 12: 0 }, aBetale: r2(utg - inn) });
+const kort = l => l.map(x => [x.konto, x.debet, x.kredit]);
+
+test('MVA-avslutning: å betale, lik Contas bilag 78-2024', () => {
+  assert.deepEqual(kort(mvaAvslutning(termin(9200, 6123.75))),
+    [['2700', 9200, 0], ['2710', 0, 6123.75], ['2740', 0, 3076], ['7798', 0, 0.25]]);
+});
+
+test('MVA-avslutning: til gode, lik Contas bilag 47-2024', () => {
+  assert.deepEqual(kort(mvaAvslutning(termin(4000, 10305.43))),
+    [['2700', 4000, 0], ['2710', 0, 10305.43], ['2740', 6305, 0], ['7798', 0.43, 0]]);
+});
+
+test('MVA-avslutning balanserer og nullstiller terminen', () => {
+  const b = [
+    bilag('2026-01-15', lagLinjer(skjema({ type: 'inntekt', belop: 9999.99, konto: '3000' }))),
+    bilag('2026-02-10', lagLinjer(skjema({ belop: 333.33, mvaSats: 12, konto: '7140' }))),
+    bilag('2026-02-11', lagLinjer(skjema({ belop: 77.77, mvaSats: 15, konto: '6800' }))),
+  ];
+  const linjer = mvaAvslutning(mvaTerminer(b, 2026)[0]);
+  assert.equal(sum(linjer, 'debet'), sum(linjer, 'kredit'));
+  const etter = mvaTerminer([...b, bilag('2026-02-28', linjer)], 2026)[0];
+  assert.equal(etter.avsluttet, true);
+  assert.ok(Math.abs(etter.aBetale - etter.oppgjort) < 1);
 });

@@ -60,4 +60,17 @@ function mvaTerminer(bilag, aar) {
   return t;
 }
 
-if (typeof module !== 'undefined') module.exports = { r2, MVAKONTO, lagLinjer, avled, mvaTerminer };
+// Linjene som avslutter en termin: MVA-kontoene tømmes, og differansen føres på oppgjørskontoen 2740
+// i hele kroner, slik MVA-meldingen oppgir den. Ørene går på 7798.
+function mvaAvslutning(t) {
+  const linjer = [];
+  const L = (konto, v) => { v = r2(v); if (v) linjer.push({ konto, debet: v > 0 ? v : 0, kredit: v < 0 ? -v : 0 }); }; // positiv = debet
+  for (const s of [25, 15, 12]) L(MVAKONTO.inntekt[s], t.utg[s]);
+  for (const s of [25, 15, 12]) L(MVAKONTO.kostnad[s], -t.inn[s]);
+  const kroner = Math.round(t.aBetale);
+  L('2740', -kroner);
+  L('7798', kroner - t.aBetale);
+  return linjer;
+}
+
+if (typeof module !== 'undefined') module.exports = { r2, MVAKONTO, lagLinjer, avled, mvaTerminer, mvaAvslutning };

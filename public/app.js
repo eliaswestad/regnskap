@@ -81,9 +81,10 @@ async function visFil(sti) {
   } catch (x) { if (nokkel === panelNokkel) toast('Kunne ikke hente filen: ' + x.message); }
 }
 
-async function lagreBilag(b, s) {
-  const felt = { dato: s.dato, tekst: s.tekst, motpart: s.motpart, skjema: s, linjer: lagLinjer(s) };
-  const aar = +s.dato.slice(0, 4);
+// «ferdig» brukes for bilag som ikke kommer fra skjemaet (MVA-avslutning) og har linjene klare.
+async function lagreBilag(b, s, ferdig) {
+  const felt = ferdig || { dato: s.dato, tekst: s.tekst, motpart: s.motpart, skjema: s, linjer: lagLinjer(s) };
+  const aar = +felt.dato.slice(0, 4);
   if (b) {
     if (aar !== b.aar) throw new Error('Bilaget kan ikke flyttes til et annet år. Slett det og før det på nytt.');
     return ok(await sb.from('bilag').update(felt).eq('id', b.id).select().single());
@@ -237,11 +238,13 @@ function visMva() {
         : naa > t.frist ? `<span class="merke rod">Ikke avsluttet, fristen var ${langDato(t.frist)}</span>`
         : `<span class="merke gul">Ikke avsluttet, frist ${langDato(t.frist)}</span>`;
       const rad = (navn, sats, v) => v ? `<tr><td>${navn} <span class="noytral">${sats} %</span></td><td>${kr(v / sats * 100)}</td><td>${kr(v)}</td></tr>` : '';
+      const kanAvsluttes = !tom && !t.avsluttet && naa.slice(0, 7) > t.slutt;
       return `<section class="termin"><h3>${t.nr}. termin <span class="noytral">${MND[t.nr * 2 - 2]}–${MND[t.nr * 2 - 1]}</span>${status}</h3>` + (tom
         ? '<p class="noytral">Ingen bilag med MVA i terminen.</p>'
         : `<table><tr><th>Post</th><th>Grunnlag</th><th>MVA</th></tr>
           ${[25, 15, 12].map(s => rad('Utgående MVA', s, t.utg[s])).join('')}${[25, 15, 12].map(s => rad('Inngående MVA, fradrag', s, -t.inn[s])).join('')}
-          <tr class="sum"><td>${t.aBetale < 0 ? 'Til gode' : 'Å betale'}</td><td></td><td>${kr(Math.abs(t.aBetale))}</td></tr></table>`) + '</section>';
+          <tr class="sum"><td>${t.aBetale < 0 ? 'Til gode' : 'Å betale'}</td><td></td><td>${kr(Math.abs(t.aBetale))}</td></tr></table>
+          ${kanAvsluttes ? `<button class="knapp" data-act="avslutt" data-aar="${aar}" data-termin="${t.nr}">Før avslutning for ${t.nr}. termin</button>` : ''}`) + '</section>';
     }).join('');
   }
   if (!ut) return `<div class="tom"><b>Ingen MVA${S.aar === 'alle' ? '' : ' i ' + S.aar} ennå</b>Terminene fylles ut når du fører bilag med MVA.</div>`;
@@ -282,7 +285,7 @@ function renderPanel() {
   const sti = S.fane === 'faktura' && b.faktura ? b.faktura : b.fil;
   p.innerHTML = `
     <div class="p-topp"><span>Bilag ${esc(b.id)}</span><span class="fyll"></span>
-      ${manuell ? `<button class="knapp" data-act="rediger">Rediger</button><button class="knapp fare" data-act="slett">Slett</button>` : ''}
+      ${manuell ? `${b.skjema ? '<button class="knapp" data-act="rediger">Rediger</button>' : ''}<button class="knapp fare" data-act="slett">Slett</button>` : ''}
       <button class="ikon" data-act="lukk" title="Lukk (Esc)" aria-label="Lukk">${IKON.lukk}</button></div>
     <div class="p-kropp">
       <h2>${esc(b.tekst)}</h2>
@@ -595,6 +598,20 @@ const handlinger = {
       a.click(); URL.revokeObjectURL(a.href);
       toast(`${db.bilag.length} bilag lastet ned. Vedleggene ligger fortsatt bare i Supabase.`);
     } catch (x) { toast('Kunne ikke lage kopien: ' + x.message); }
+  },
+  avslutt: async knapp => {
+    const aar = +knapp.dataset.aar, t = mvaTerminer(db.bilag, aar)[knapp.dataset.termin - 1];
+    const mnd = `${MND[t.nr * 2 - 2]} - ${MND[t.nr * 2 - 1]}`;
+    const kroner = Math.round(t.aBetale);
+    if (!confirm(`Føre MVA-avslutning for ${t.nr}. termin ${aar}?\n\n${kroner < 0 ? 'Til gode' : 'Å betale'}: ${kr(Math.abs(kroner))} kr\n\nBilaget tømmer MVA-kontoene for terminen. Selve MVA-meldingen sender du til Skatteetaten selv.`)) return;
+    knapp.disabled = true; knapp.textContent = 'Fører …';
+    try {
+      const siste = new Date(Date.UTC(aar, t.nr * 2, 0)).toISOString().slice(0, 10);
+      const linjer = mvaAvslutning(t).map(l => ({ ...l, tekst: 'MVA-avslutning' }));
+      const ny = await lagreBilag(null, null, { dato: siste, tekst: `MVA-avslutning for ${t.nr}. termin (${mnd}) ${aar}`, motpart: '', skjema: null, linjer });
+      await last(); render();
+      toast(`Bilag ${ny.id} ført. ${t.nr}. termin er avsluttet.`);
+    } catch (x) { knapp.disabled = false; knapp.textContent = `Før avslutning for ${t.nr}. termin`; toast('Avslutningen ble ikke ført: ' + x.message); }
   },
   nullstill: () => { S.q = ''; S.filter = 'alle'; render(); },
   lukk: () => { S.panel = null; render(); },
