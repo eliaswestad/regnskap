@@ -1,5 +1,36 @@
 {
   "name": "regnskap",
   "private": true,
-  "scripts": { "start": "node server.js", "import": "node importer.js", "test": "node --check public/app.js && node --test test/*.test.js" }
+  "scripts": {
+    "start": "node server.js",
+    "import": "node importer.js",
+    "test": "node --check public/app.js && node --test test/*.test.js",
+    "app": "electron .",
+    "bygg-app": "electron-builder --mac --dir"
+  },
+  "version": "1.0.0",
+  "description": "Bilag og regnskap for enkeltpersonforetak",
+  "main": "electron/main.js",
+  "build": {
+    "appId": "no.usynligfilm.regnskap",
+    "productName": "Regnskap",
+    "files": [
+      "electron/main.js",
+      "public/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.finance",
+      "icon": "electron/ikon.png",
+      "target": "dir",
+      "identity": "-",
+      "hardenedRuntime": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
 }

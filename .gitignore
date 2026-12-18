@@ -12,3 +12,4 @@ research_notes/
 
 node_modules/
 .DS_Store
+dist/

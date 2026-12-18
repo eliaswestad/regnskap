@@ -8,6 +8,8 @@ const TYPE = { inntekt: 'Inntekt', kostnad: 'Kostnad', mva: 'MVA-oppgjør', beta
 // Nøkkelen under er den offentlige («publishable»). Tilgangen styres av innlogging og regler i databasen.
 const sb = supabase.createClient('https://wulqclipgyxxzkqznjut.supabase.co', 'sb_publishable_xREq5_63kEx_mSlWTdqWQw_T_g4sWeH');
 const LAGER = () => sb.storage.from('regnskap');
+// Bekreftelseslenken i e-post må peke på nettsiden; Mac-appen har ingen adresse en e-post kan åpne.
+const NETTSTED = location.protocol === 'app:' ? 'https://regnskap-tau.vercel.app' : location.origin;
 
 // Kontoer som kan velges når et bilag føres for hånd.
 const KOSTNAD = {
@@ -727,7 +729,7 @@ function visLogin(melding, innlogget) {
     if (e.target.hasAttribute('data-ut')) sb.auth.signOut();
     if (e.target.hasAttribute('data-igjen')) start();
     if (!e.target.hasAttribute('data-ny') || !f.reportValidity()) return;
-    const { data, error } = await sb.auth.signUp({ email: f.epost.value, password: f.passord.value, options: { emailRedirectTo: location.origin } });
+    const { data, error } = await sb.auth.signUp({ email: f.epost.value, password: f.passord.value, options: { emailRedirectTo: NETTSTED } });
     if (error) return si(error.message);
     data.session ? start() : si('Sjekk e-posten din og trykk på lenken for å bekrefte adressen. Logg så inn her.');
   };
