@@ -1,19 +1,19 @@
 :root {
   color-scheme: dark;
-  /* Granmørk bunn og blekk som eneste «aksent». Farge er forbeholdt mening: grønn inn, gul sjekk, rød feil. */
-  --bg: #0f1513; --flate: #131a17; --hev: #1b2420; --kant: #25302b; --kant2: #36443d;
-  --tekst: #edf2ee; --dus: #a3aea8; --svak: #8b9790;
-  --aksent: #edf2ee; --lenke: #edf2ee; --gronn: #5cc48f; --gul: #f2c94c; --rod: #f0706a;
+  /* Nøytral grå bunn og blekk som eneste «aksent». Farge er forbeholdt mening: grønn inn, gul sjekk, rød feil. */
+  --bg: #141414; --flate: #181818; --hev: #212121; --kant: #2a2a2a; --kant2: #3a3a3a;
+  --tekst: #f2f2f2; --dus: #a8a8a8; --svak: #909090;
+  --aksent: #f2f2f2; --lenke: #f2f2f2; --gronn: #5cc48f; --gul: #f2c94c; --rod: #f0706a;
   --skygge: 0 16px 60px rgba(0, 0, 0, .6);
-  --pa-aksent: #0f1513; --ark: #fff; /* tekst på aksentfarge, og papirhvitt bak PDF-er */
+  --pa-aksent: #141414; --ark: #fff; /* tekst på aksentfarge, og papirhvitt bak PDF-er */
   --r1: 3px; --r2: 4px; --r3: 6px; /* knapper og felt, flater, dialoger */
 }
 @media (prefers-color-scheme: light) {
   :root {
     color-scheme: light;
-    --bg: #f1f4f1; --flate: #fff; --hev: #f1f4f1; --kant: #e1e6e2; --kant2: #cbd4ce;
-    --tekst: #14201b; --dus: #55615b; --svak: #626e68;
-    --aksent: #14201b; --lenke: #14201b; --gronn: #1f7a4d; --gul: #856200; --rod: #c0392f;
+    --bg: #f3f3f3; --flate: #fff; --hev: #f3f3f3; --kant: #e4e4e4; --kant2: #cfcfcf;
+    --tekst: #171717; --dus: #5a5a5a; --svak: #666;
+    --aksent: #171717; --lenke: #171717; --gronn: #1f7a4d; --gul: #856200; --rod: #c0392f;
     --skygge: 0 16px 60px rgba(0, 0, 0, .18);
     --pa-aksent: #fff;
   }
