@@ -115,7 +115,7 @@ function renderSide() {
   const nav = (v, navn) => `<button class="nav ${S.view === v ? 'pa' : ''}" ${S.view === v ? 'aria-current="page"' : ''} data-view="${v}">${IKON[v]}${navn}</button>`;
   const ar = (a, navn, n) => `<button class="nav ${String(S.aar) === String(a) ? 'pa' : ''}" aria-pressed="${String(S.aar) === String(a)}" data-aar="${a}">${navn}<small>${n}</small></button>`;
   $('#side').innerHTML = `
-    <div class="firma"><i>${esc(db.firma.navn[0] || 'R')}</i><span>${esc(db.firma.navn.split(' - ')[0])}</span></div>
+    <div class="firma">${esc(db.firma.navn.split(' - ')[0])}</div>
     ${nav('bilag', 'Bilag')}${nav('oversikt', 'Oversikt')}${nav('arkiv', 'Arkiv')}
     <div class="etikett">År</div>
     ${ar('alle', 'Alle år', db.bilag.length)}
@@ -131,8 +131,8 @@ function renderTopp() {
   $('#topp').innerHTML = `<h1>${titler[S.view]}${S.aar === 'alle' ? '' : ' ' + S.aar}</h1>` + (S.view === 'bilag' ? `
     <div class="chips">${chip('alle', 'Alle')}${chip('inntekt', 'Inntekter')}${chip('kostnad', 'Kostnader')}${chip('annet', 'Annet')}${chip('mangler', `Mangler vedlegg${mangler ? ' · ' + mangler : ''}`)}</div>
     <input class="sok" id="sok" type="search" aria-label="Søk i bilag" placeholder="Søk  /" value="${esc(S.q)}" autocomplete="off">` : '<span class="fyll"></span>') +
-    `<button class="knapp" data-act="import" title="Last opp flere bilag og få dem lest automatisk">Last opp<kbd>U</kbd></button>
-    <button class="knapp hoved" data-act="nytt">Nytt bilag<kbd>C</kbd></button>`;
+    `<button class="knapp" data-act="import" title="Last opp flere bilag og få dem lest automatisk (U)">Last opp</button>
+    <button class="knapp hoved" data-act="nytt" title="Nytt bilag (C)">Nytt bilag</button>`;
 }
 
 function renderInnhold() {
@@ -302,7 +302,7 @@ function apneSkjema(b) {
     </div>
     <div class="utregning" id="utregning"></div>
     ${b ? '' : `<label class="filvalg" id="filvalg"><span>Slipp kvittering eller faktura her, eller klikk for å velge</span><input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" hidden></label>`}
-    <div class="m-bunn"><button type="button" class="knapp" data-lukk>Avbryt</button><button class="knapp hoved">${b ? 'Lagre' : 'Før bilag'}<kbd>⌘↵</kbd></button></div>
+    <div class="m-bunn"><button type="button" class="knapp" data-lukk>Avbryt</button><button class="knapp hoved">${b ? 'Lagre' : 'Før bilag'}</button></div>
   </form>`;
   const f = $('form', m);
   const tall = () => tilTall(f.belop.value);

@@ -1,26 +1,28 @@
 :root {
   color-scheme: dark;
-  --bg: #08090a; --flate: #101112; --hev: #17181a; --kant: #212327; --kant2: #2c2e33;
-  --tekst: #f7f8f8; --dus: #9a9fa8; --svak: #858a93;
-  --aksent: #5e6ad2; --lenke: #8590e8; --gronn: #4cb782; --gul: #f2c94c; --rod: #eb5757;
+  /* Granmørk bunn og blekk som eneste «aksent». Farge er forbeholdt mening: grønn inn, gul sjekk, rød feil. */
+  --bg: #0f1513; --flate: #131a17; --hev: #1b2420; --kant: #25302b; --kant2: #36443d;
+  --tekst: #edf2ee; --dus: #a3aea8; --svak: #8b9790;
+  --aksent: #edf2ee; --lenke: #edf2ee; --gronn: #5cc48f; --gul: #f2c94c; --rod: #f0706a;
   --skygge: 0 16px 60px rgba(0, 0, 0, .6);
-  --pa-aksent: #fff; --ark: #fff; /* tekst på aksentfarge, og papirhvitt bak PDF-er */
-  --r1: 6px; --r2: 8px; --r3: 10px; /* knapper og felt, flater, dialoger */
+  --pa-aksent: #0f1513; --ark: #fff; /* tekst på aksentfarge, og papirhvitt bak PDF-er */
+  --r1: 3px; --r2: 4px; --r3: 6px; /* knapper og felt, flater, dialoger */
 }
 @media (prefers-color-scheme: light) {
   :root {
     color-scheme: light;
-    --bg: #f4f4f5; --flate: #fff; --hev: #f4f4f5; --kant: #e8e8ea; --kant2: #d9d9dd;
-    --tekst: #1a1b1e; --dus: #5c6067; --svak: #666a72;
-    --aksent: #5e6ad2; --lenke: #4a55b8; --gronn: #1f7a4d; --gul: #856200; --rod: #c0392f;
+    --bg: #f1f4f1; --flate: #fff; --hev: #f1f4f1; --kant: #e1e6e2; --kant2: #cbd4ce;
+    --tekst: #14201b; --dus: #55615b; --svak: #626e68;
+    --aksent: #14201b; --lenke: #14201b; --gronn: #1f7a4d; --gul: #856200; --rod: #c0392f;
     --skygge: 0 16px 60px rgba(0, 0, 0, .18);
+    --pa-aksent: #fff;
   }
 }
 
 /* SF Pro Display leses fra maskinen. Der den ikke er installert (f.eks. iPhone) brukes systemets San Francisco. */
 * { box-sizing: border-box; margin: 0; font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont; }
 html, body { height: 100%; }
-body { background: var(--bg); color: var(--tekst); font-size: 13px; line-height: 1.4; letter-spacing: .01em;
+body { background: var(--bg); color: var(--tekst); font-size: 14px; line-height: 1.4;
   -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; overflow: hidden; }
 button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
 button { background: none; border: 0; cursor: pointer; }
@@ -31,55 +33,51 @@ button { background: none; border: 0; cursor: pointer; }
 #app { display: flex; height: 100%; }
 
 /* Sidemeny */
-#side { width: 220px; flex: none; padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
-.firma { display: flex; align-items: center; gap: 8px; padding: 6px 8px 14px; font-weight: 500; }
-.firma i { width: 20px; height: 20px; border-radius: 5px; background: var(--aksent); color: var(--pa-aksent); font-style: normal;
-  font-size: 11px; font-weight: 700; display: grid; place-items: center; flex: none; }
-.firma span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nav { display: flex; align-items: center; gap: 8px; width: 100%; height: 28px; padding: 0 8px; border-radius: var(--r1); color: var(--dus); font-weight: 500; text-align: left; }
+#side { width: 220px; flex: none; padding: 18px 12px; border-right: 1px solid var(--kant); display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+.firma { padding: 2px 10px 20px; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.nav { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 10px; border-radius: var(--r1); color: var(--dus); text-align: left; }
 .nav:hover { background: var(--hev); color: var(--tekst); }
-.nav.pa { background: var(--kant); color: var(--tekst); }
+.nav.pa { color: var(--tekst); font-weight: 600; box-shadow: inset 2px 0 0 var(--aksent); border-radius: 0; }
 .nav small { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--svak); }
 .nav svg { flex: none; }
-.etikett { padding: 18px 8px 6px; font-size: 12px; font-weight: 500; color: var(--svak); }
+.etikett { padding: 22px 10px 6px; font-size: 12px; font-weight: 500; color: var(--svak); }
 
 /* Hovedflate */
-main { flex: 1; min-width: 0; margin: 8px 8px 8px 0; background: var(--flate); border: 1px solid var(--kant); border-radius: var(--r2);
+main { flex: 1; min-width: 0; background: var(--flate);
   display: flex; flex-direction: column; overflow: hidden; container-type: inline-size; }
-#topp { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px 0 20px; border-bottom: 1px solid var(--kant); flex: none; }
-#topp h1 { font-size: 13px; font-weight: 500; margin-right: 4px; }
-.chips { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+#topp { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 16px 0 24px; border-bottom: 1px solid var(--kant); flex: none; }
+#topp h1 { font-size: 18px; font-weight: 600; letter-spacing: -.01em; margin-right: 8px; }
+.chips { display: flex; gap: 16px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 #topp h1, #topp .knapp { flex: none; }
-.chip { height: 26px; padding: 0 10px; border-radius: var(--r1); border: 1px solid var(--kant); color: var(--dus); font-weight: 500; white-space: nowrap; }
-.chip:hover { color: var(--tekst); background: var(--hev); }
-.chip.pa { background: var(--kant); color: var(--tekst); border-color: var(--kant2); }
-.sok { margin-left: auto; width: 190px; min-width: 90px; flex: 0 1 190px; height: 28px; padding: 0 10px; border-radius: var(--r1); border: 1px solid var(--kant); background: transparent; }
+.chip { height: 30px; padding: 0 1px; color: var(--dus); white-space: nowrap; }
+.chip:hover { color: var(--tekst); }
+.chip.pa { color: var(--tekst); font-weight: 600; box-shadow: inset 0 -2px 0 var(--aksent); }
+.sok { margin-left: auto; width: 190px; min-width: 90px; flex: 0 1 190px; height: 32px; padding: 0 10px; border-radius: var(--r1); border: 1px solid var(--kant2); background: transparent; }
 .sok:focus { border-color: var(--aksent); }
 .sok::placeholder, .felt input::placeholder, .tittel::placeholder { color: var(--svak); }
-.knapp { height: 28px; padding: 0 12px; border-radius: var(--r1); font-weight: 500; border: 1px solid var(--kant2); background: var(--hev); white-space: nowrap; }
+.knapp { height: 32px; padding: 0 14px; border-radius: var(--r1); font-weight: 500; border: 1px solid var(--kant2); background: transparent; white-space: nowrap; }
 .knapp:hover { border-color: var(--svak); }
 .knapp.hoved { background: var(--aksent); border-color: var(--aksent); color: var(--pa-aksent); }
-.knapp.hoved:hover { filter: brightness(1.1); }
+.knapp.hoved:hover { opacity: .85; }
 .knapp.fare:hover { border-color: var(--rod); color: var(--rod); }
-.knapp kbd { margin-left: 8px; padding: 0; border: 0; color: inherit; opacity: .65; font-size: 11px; }
 .fyll { margin-left: auto; }
 
 #innhold { flex: 1; overflow-y: auto; overflow-x: hidden; }
 
 /* Bilagsliste */
-.gruppe { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; align-items: center; height: 34px; padding: 0 20px;
-  background: var(--hev); border-bottom: 1px solid var(--kant); font-weight: 500; text-transform: capitalize; }
-.gruppe small { color: var(--svak); font-size: 12px; font-weight: 400; }
+.gruppe { position: sticky; top: 0; z-index: 1; display: flex; gap: 10px; align-items: baseline; padding: 22px 24px 8px;
+  background: var(--flate); border-bottom: 1px solid var(--kant2); font-size: 16px; font-weight: 600; text-transform: capitalize; }
+.gruppe small { color: var(--svak); font-size: 13px; font-weight: 400; }
 .rad { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto 62px 104px; gap: 12px; align-items: center; width: 100%;
-  height: 40px; padding: 0 20px; border-bottom: 1px solid var(--kant); text-align: left; }
+  height: 44px; padding: 0 24px; border-bottom: 1px solid var(--kant); text-align: left; }
 .rad:hover { background: var(--hev); }
-.rad.pa { background: color-mix(in srgb, var(--aksent) 14%, transparent); }
-.rad .id, .rad .dato { color: var(--dus); font-size: 12px; }
+.rad.pa { background: var(--hev); box-shadow: inset 2px 0 0 var(--aksent); }
+.rad .id, .rad .dato { color: var(--dus); font-size: 13px; }
 .rad .dato { text-align: right; }
 .rad .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
 .rad .belop { text-align: right; font-weight: 500; }
-.merke { height: 22px; padding: 0 8px; border-radius: 11px; border: 1px solid var(--kant2); color: var(--dus); font-size: 12px;
-  display: inline-flex; align-items: center; max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.merke { color: var(--dus); font-size: 13px;
+  display: inline-block; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pluss { color: var(--gronn); }
 .noytral { color: var(--dus); }
 .tom { padding: 96px 20px; text-align: center; color: var(--dus); }
@@ -89,7 +87,7 @@ kbd { font-size: 11px; padding: 1px 5px; border: 1px solid var(--kant2); border-
 @container (max-width: 640px) {
   .rad { grid-template-columns: minmax(0, 1fr) 52px 92px; padding: 0 14px; gap: 10px; }
   .rad .id, .rad .merke, .rad > span:empty { display: none; }
-  .gruppe, .dok { padding: 0 14px; }
+  .gruppe { padding-left: 14px; padding-right: 14px; } .dok { padding: 0 14px; }
   #topp { padding-left: 14px; gap: 8px; }
   #topp .knapp kbd { display: none; }
   .tall { grid-template-columns: 1fr; }
@@ -98,11 +96,11 @@ kbd { font-size: 11px; padding: 1px 5px; border: 1px solid var(--kant2); border-
 
 /* Oversikt */
 .side-inn { max-width: 860px; margin: 0 auto; padding: 32px 28px 64px; display: flex; flex-direction: column; gap: 36px; }
-.tall { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.kort { padding: 16px 18px; border: 1px solid var(--kant); border-radius: var(--r2); }
+.tall { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.kort { padding: 12px 0 0; border-top: 2px solid var(--tekst); }
 .kort span { color: var(--dus); font-weight: 500; }
-.kort b { display: block; margin-top: 6px; font-size: 26px; font-weight: 500; letter-spacing: -.01em; }
-h2 { font-size: 13px; font-weight: 500; margin-bottom: 10px; }
+.kort b { display: block; margin-top: 4px; font-size: 30px; font-weight: 600; letter-spacing: -.02em; }
+h2 { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
 h2 small { color: var(--svak); font-weight: 400; font-size: 12px; margin-left: 6px; }
 table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-weight: 500; color: var(--dus); font-size: 12px; }
@@ -120,26 +118,26 @@ td.bar { width: 34%; padding-left: 24px !important; }
 .forklaring span + span i { background: var(--kant2); }
 
 /* Arkiv */
-.dok { display: flex; align-items: center; gap: 12px; width: 100%; height: 38px; padding: 0 20px; border-bottom: 1px solid var(--kant); text-align: left; font-weight: 500; }
+.dok { display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 24px; border-bottom: 1px solid var(--kant); text-align: left; font-weight: 500; }
 .dok:hover { background: var(--hev); }
-.dok.pa { background: color-mix(in srgb, var(--aksent) 14%, transparent); }
+.dok.pa { background: var(--hev); box-shadow: inset 2px 0 0 var(--aksent); }
 .dok small { margin-left: auto; color: var(--dus); font-weight: 400; font-size: 12px; }
 .dok svg { color: var(--dus); flex: none; }
 
 /* Detaljpanel */
-#panel { width: 42%; min-width: 380px; max-width: 720px; flex: none; margin: 8px 8px 8px 0; background: var(--flate); border: 1px solid var(--kant);
-  border-radius: var(--r2); display: flex; flex-direction: column; overflow: hidden; }
-.p-topp { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 10px 0 20px; border-bottom: 1px solid var(--kant); color: var(--dus); flex: none; }
-.ikon { width: 28px; height: 28px; border-radius: var(--r1); display: grid; place-items: center; color: var(--dus); }
+#panel { width: 42%; min-width: 380px; max-width: 720px; flex: none; background: var(--flate); border-left: 1px solid var(--kant);
+  display: flex; flex-direction: column; overflow: hidden; }
+.p-topp { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 10px 0 20px; border-bottom: 1px solid var(--kant); color: var(--dus); flex: none; }
+.ikon { width: 32px; height: 32px; border-radius: var(--r1); display: grid; place-items: center; color: var(--dus); }
 .ikon:hover { background: var(--hev); color: var(--tekst); }
 .p-kropp { padding: 20px; overflow-y: auto; flex: none; max-height: 52%; }
-.p-kropp h2 { font-size: 20px; font-weight: 500; letter-spacing: -.01em; line-height: 1.25; margin-bottom: 16px; }
+.p-kropp h2 { font-size: 22px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; margin-bottom: 16px; }
 .egenskaper { display: grid; grid-template-columns: 90px 1fr; row-gap: 8px; margin-bottom: 22px; }
 .egenskaper dt { color: var(--dus); }
 .egenskaper dd { font-weight: 500; }
 .p-kropp td, .p-kropp th { padding: 6px 0; }
 .p-kropp td:first-child span { color: var(--dus); margin-left: 8px; }
-.faner { display: flex; align-items: center; gap: 4px; padding: 8px 12px 8px 20px; border-top: 1px solid var(--kant); border-bottom: 1px solid var(--kant); flex: none; }
+.faner { display: flex; align-items: center; gap: 16px; padding: 8px 12px 8px 20px; border-top: 1px solid var(--kant); border-bottom: 1px solid var(--kant); flex: none; }
 .faner a { margin-left: auto; color: var(--dus); text-decoration: none; font-size: 12px; }
 .faner a:hover { color: var(--tekst); }
 #panel iframe { flex: 1; width: 100%; border: 0; background: var(--ark); min-height: 0; }
@@ -150,7 +148,7 @@ td.bar { width: 34%; padding-left: 24px !important; }
 /* Nytt bilag */
 #modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .45); display: grid; place-items: start center; padding-top: 12vh; z-index: 10; }
 #modal form { width: 620px; max-width: calc(100vw - 32px); background: var(--flate); border: 1px solid var(--kant2); border-radius: var(--r3); box-shadow: var(--skygge); }
-.m-topp { display: flex; align-items: center; gap: 4px; padding: 12px 12px 0 16px; }
+.m-topp { display: flex; align-items: center; gap: 16px; padding: 14px 16px 0 20px; }
 .tittel { width: 100%; padding: 14px 20px 6px; font-size: 20px; font-weight: 500; background: none; border: 0; }
 .felter { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; padding: 12px 20px 4px; }
 .felt { display: flex; flex-direction: column; gap: 5px; color: var(--dus); font-size: 12px; font-weight: 500; }
@@ -187,8 +185,8 @@ td.bar { width: 34%; padding-left: 24px !important; }
 .imp-topp a:hover { color: var(--lenke); }
 .imp-topp .merke { margin-left: auto; flex: none; }
 .imp-topp input { accent-color: var(--aksent); flex: none; }
-.merke.gronn { color: var(--gronn); border-color: color-mix(in srgb, var(--gronn) 45%, transparent); }
-.merke.gul { color: var(--gul); border-color: color-mix(in srgb, var(--gul) 45%, transparent); }
+.merke.gronn { color: var(--gronn); }
+.merke.gul { color: var(--gul); }
 .imp-merknad { margin: 8px 0 0 23px; color: var(--gul); font-size: 12px; }
 .imp-felter { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 12px 0 0 23px; }
 .imp-felter .felt { grid-column: span 2; }
@@ -210,18 +208,18 @@ td.bar { width: 34%; padding-left: 24px !important; }
   border: 1px solid var(--kant2); box-shadow: var(--skygge); font-weight: 500; z-index: 20; }
 
 @media (max-width: 1000px) {
-  #panel { position: fixed; inset: 0; width: auto; max-width: none; min-width: 0; margin: 8px; z-index: 5; }
+  #panel { position: fixed; inset: 0; width: auto; max-width: none; min-width: 0; border-left: 0; z-index: 5; }
   .sok { width: 130px; }
 }
 @media (max-width: 720px) {
   /* Menyen legges øverst som en rad som kan rulles sidelengs, så alt er nåbart på telefon. */
   #app { flex-direction: column; }
-  #side { width: auto; flex-direction: row; align-items: center; padding: 8px 8px 0; overflow-x: auto; scrollbar-width: none; }
+  #side { width: auto; flex-direction: row; align-items: center; padding: 6px 8px; border-right: 0; border-bottom: 1px solid var(--kant); overflow-x: auto; scrollbar-width: none; }
   #side .nav { width: auto; flex: none; height: 32px; }
   #side .firma, #side .etikett, #side .nav small { display: none; }
   .nav.kopi { margin-top: 0; margin-left: auto; }
-  main { margin: 8px; }
-  #topp { height: auto; min-height: 44px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+  #side .nav.pa { box-shadow: inset 0 -2px 0 var(--aksent); }
+  #topp { height: auto; min-height: 52px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
   .sok { flex: 1 1 120px; }
   .imp-felter, .imp-merknad { margin-left: 0; }
   .felter { grid-template-columns: 1fr 1fr; }
