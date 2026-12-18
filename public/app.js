@@ -32,6 +32,7 @@ const kortDato = d => `${+d.slice(8)}. ${MND[+d.slice(5, 7) - 1].slice(0, 3)}`;
 const IKON = {
   bilag: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 3.5h10M2 7h10M2 10.5h10"/></svg>',
   oversikt: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 12V8M7 12V2M11.5 12V5.5"/></svg>',
+  mva: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M11 3L3 11"/><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="10" r="1.6"/></svg>',
   arkiv: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M1.5 4.5V11a1 1 0 001 1h9a1 1 0 001-1V5.5a1 1 0 00-1-1H7L5.5 2.5h-3a1 1 0 00-1 1z"/></svg>',
   dok: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M3 1.5h5l3 3v8H3z"/><path d="M8 1.5v3h3"/></svg>',
   lukk: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"/></svg>',
@@ -116,7 +117,7 @@ function renderSide() {
   const ar = (a, navn, n) => `<button class="nav ${String(S.aar) === String(a) ? 'pa' : ''}" aria-pressed="${String(S.aar) === String(a)}" data-aar="${a}">${navn}<small>${n}</small></button>`;
   $('#side').innerHTML = `
     <div class="firma">${esc(db.firma.navn.split(' - ')[0])}</div>
-    ${nav('bilag', 'Bilag')}${nav('oversikt', 'Oversikt')}${nav('arkiv', 'Arkiv')}
+    ${nav('bilag', 'Bilag')}${nav('oversikt', 'Oversikt')}${nav('mva', 'MVA')}${nav('arkiv', 'Arkiv')}
     <div class="etikett">År</div>
     ${ar('alle', 'Alle år', db.bilag.length)}
     ${aar.map(a => ar(a, a, db.bilag.filter(b => b.aar === a).length)).join('')}
@@ -125,7 +126,7 @@ function renderSide() {
 }
 
 function renderTopp() {
-  const titler = { bilag: 'Bilag', oversikt: 'Oversikt', arkiv: 'Arkiv' };
+  const titler = { bilag: 'Bilag', oversikt: 'Oversikt', mva: 'MVA', arkiv: 'Arkiv' };
   const chip = (f, navn) => `<button class="chip ${S.filter === f ? 'pa' : ''}" aria-pressed="${S.filter === f}" data-filter="${f}">${navn}</button>`;
   const mangler = iAar().filter(b => !b.fil).length;
   $('#topp').innerHTML = `<h1>${titler[S.view]}${S.aar === 'alle' ? '' : ' ' + S.aar}</h1>` + (S.view === 'bilag' ? `
@@ -136,7 +137,7 @@ function renderTopp() {
 }
 
 function renderInnhold() {
-  $('#innhold').innerHTML = { bilag: visBilag, oversikt: visOversikt, arkiv: visArkiv }[S.view]();
+  $('#innhold').innerHTML = { bilag: visBilag, oversikt: visOversikt, mva: visMva, arkiv: visArkiv }[S.view]();
 }
 
 function visBilag() {
@@ -176,7 +177,6 @@ function visOversikt() {
   let inn = 0, kost = 0;
   const perKonto = {}, perAar = {};
   const mnd = Array.from({ length: 12 }, () => ({ i: 0, k: 0 }));
-  const term = Array.from({ length: 6 }, () => ({ u: 0, i: 0 }));
   for (const b of bilag) {
     const m = +b.dato.slice(5, 7) - 1;
     const a = (perAar[b.aar] ||= { i: 0, k: 0 });
@@ -184,8 +184,6 @@ function visOversikt() {
       const k = +l.konto;
       if (k >= 3000 && k <= 3999) { const v = l.kredit - l.debet; inn += v; mnd[m].i += v; a.i += v; }
       else if (k >= 4000 && k <= 8999) { const v = l.debet - l.kredit; kost += v; mnd[m].k += v; a.k += v; perKonto[l.konto] = (perKonto[l.konto] || 0) + v; }
-      else if (b.type !== 'mva' && k >= 2700 && k <= 2709) term[m >> 1].u += l.kredit - l.debet;
-      else if (b.type !== 'mva' && k >= 2710 && k <= 2719) term[m >> 1].i += l.debet - l.kredit;
     }
   }
   const kontoer = Object.entries(perKonto).filter(([, v]) => Math.abs(v) >= 0.5).sort((a, b) => b[1] - a[1]);
@@ -199,11 +197,7 @@ function visOversikt() {
     : `<section><h2>Per måned</h2>
         <div class="soyler" role="img" aria-label="Inntekter og kostnader per måned">${mnd.map((m, i) => `<div class="soyle" title="${MND[i]}: inntekter ${kr(m.i)}, kostnader ${kr(m.k)}"><i style="height:${hoyde(m.i)}%"></i><i style="height:${hoyde(m.k)}%"></i></div>`).join('')}</div>
         <div class="mnd">${MND.map(m => `<span>${m.slice(0, 3)}</span>`).join('')}</div>
-        <div class="forklaring"><span><i></i>Inntekter</span><span><i></i>Kostnader</span></div></section>
-      <section><h2>MVA per termin<small>beregnet fra bilagene</small></h2><table>
-        <tr><th>Termin</th><th>Utgående</th><th>Inngående</th><th>Å betale</th></tr>
-        ${term.map((t, i) => `<tr><td>${i + 1}. termin <span class="noytral">${MND[i * 2]}–${MND[i * 2 + 1]}</span></td><td>${kr(t.u)}</td><td>${kr(t.i)}</td><td>${kr(t.u - t.i)}</td></tr>`).join('')}
-      </table></section>`;
+        <div class="forklaring"><span><i></i>Inntekter</span><span><i></i>Kostnader</span></div></section>`;
 
   return `<div class="side-inn">
     <div class="tall">
@@ -216,6 +210,42 @@ function visOversikt() {
       ${kontoer.map(([k, v]) => `<tr><td>${esc(db.kontoer[k] || 'Konto')} <span class="noytral">${esc(k)}</span></td><td class="bar"><div class="strek" style="width:${Math.max(0, v) / storst * 100}%"></div></td><td>${kr(v)}</td></tr>`).join('') || '<tr><td class="noytral">Ingen kostnader</td></tr>'}
     </table></section>
   </div>`;
+}
+
+const langDato = d => `${+d.slice(8)}. ${MND[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+const tilGode = n => n < -0.005 ? `${kr(-n)} til gode` : kr(n);
+
+function visMva() {
+  const aarene = S.aar === 'alle' ? [...new Set(db.bilag.map(b => +b.dato.slice(0, 4)))].sort((a, b) => b - a) : [+S.aar];
+  const naa = iDag();
+  let ut = '';
+  for (const aar of aarene) {
+    const terminer = mvaTerminer(db.bilag, aar);
+    if (!terminer.some(t => t.utgSum || t.innSum || t.avsluttet)) continue;
+    const utg = r2(terminer.reduce((s, t) => s + t.utgSum, 0)), inn = r2(terminer.reduce((s, t) => s + t.innSum, 0));
+    ut += `<section><h2>${S.aar === 'alle' ? aar : 'Hele året'}<small>beregnet fra bilagene</small></h2>
+      <div class="tall">
+        <div class="kort"><span>Utgående MVA</span><b>${kr(utg)}</b></div>
+        <div class="kort"><span>Inngående MVA</span><b>${kr(inn)}</b></div>
+        <div class="kort"><span>${utg - inn < 0 ? 'Til gode' : 'Å betale'}</span><b>${kr(Math.abs(utg - inn))}</b></div>
+      </div></section>` + terminer.map(t => {
+      const tom = !t.utgSum && !t.innSum && !t.avsluttet;
+      const avvik = t.avsluttet && Math.abs(t.aBetale - t.oppgjort) >= 1;
+      const status = tom ? '' : avvik ? `<span class="merke gul">Avsluttet med ${tilGode(t.oppgjort)}, men bilagene gir nå ${tilGode(t.aBetale)}</span>`
+        : t.avsluttet ? '<span class="merke gronn">Avsluttet</span>'
+        : naa.slice(0, 7) <= t.slutt ? `<span class="merke">Pågår, frist ${langDato(t.frist)}</span>`
+        : naa > t.frist ? `<span class="merke rod">Ikke avsluttet, fristen var ${langDato(t.frist)}</span>`
+        : `<span class="merke gul">Ikke avsluttet, frist ${langDato(t.frist)}</span>`;
+      const rad = (navn, sats, v) => v ? `<tr><td>${navn} <span class="noytral">${sats} %</span></td><td>${kr(v / sats * 100)}</td><td>${kr(v)}</td></tr>` : '';
+      return `<section class="termin"><h3>${t.nr}. termin <span class="noytral">${MND[t.nr * 2 - 2]}–${MND[t.nr * 2 - 1]}</span>${status}</h3>` + (tom
+        ? '<p class="noytral">Ingen bilag med MVA i terminen.</p>'
+        : `<table><tr><th>Post</th><th>Grunnlag</th><th>MVA</th></tr>
+          ${[25, 15, 12].map(s => rad('Utgående MVA', s, t.utg[s])).join('')}${[25, 15, 12].map(s => rad('Inngående MVA, fradrag', s, -t.inn[s])).join('')}
+          <tr class="sum"><td>${t.aBetale < 0 ? 'Til gode' : 'Å betale'}</td><td></td><td>${kr(Math.abs(t.aBetale))}</td></tr></table>`) + '</section>';
+    }).join('');
+  }
+  if (!ut) return `<div class="tom"><b>Ingen MVA${S.aar === 'alle' ? '' : ' i ' + S.aar} ennå</b>Terminene fylles ut når du fører bilag med MVA.</div>`;
+  return `<div class="side-inn mva">${ut}</div>`;
 }
 
 function visArkiv() {
@@ -644,7 +674,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'c') { e.preventDefault(); apneSkjema(); }
   else if (e.key === 'u') { e.preventDefault(); velgFiler(); }
   else if (e.key === '/' && $('#sok')) { e.preventDefault(); $('#sok').focus(); }
-  else if (['1', '2', '3'].includes(e.key)) { S.view = ['bilag', 'oversikt', 'arkiv'][e.key - 1]; S.panel = null; render(); }
+  else if (['1', '2', '3', '4'].includes(e.key)) { S.view = ['bilag', 'oversikt', 'mva', 'arkiv'][e.key - 1]; S.panel = null; render(); }
   else if ((e.key === 'j' || e.key === 'k' || e.key === 'ArrowDown' || e.key === 'ArrowUp') && S.view === 'bilag' && synlige.length) {
     e.preventDefault();
     const ned = e.key === 'j' || e.key === 'ArrowDown';

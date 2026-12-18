@@ -90,7 +90,7 @@ kbd { font-size: 11px; padding: 1px 5px; border: 1px solid var(--kant2); border-
   .gruppe { padding-left: 14px; padding-right: 14px; } .dok { padding: 0 14px; }
   #topp { padding-left: 14px; gap: 8px; }
   #topp .knapp kbd { display: none; }
-  .tall { grid-template-columns: 1fr; }
+  .side-inn .tall { grid-template-columns: 1fr; gap: 16px; }
   .side-inn { padding: 20px 16px 48px; }
 }
 
@@ -116,6 +116,16 @@ td.bar { width: 34%; padding-left: 24px !important; }
 .forklaring { display: flex; gap: 16px; color: var(--dus); font-size: 12px; margin-top: 10px; }
 .forklaring i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; background: var(--gronn); }
 .forklaring span + span i { background: var(--kant2); }
+
+/* MVA */
+.mva { gap: 28px; }
+.mva > section:not(.termin):not(:first-child) { margin-top: 28px; }
+.termin h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.termin h3 .noytral { font-weight: 400; }
+.termin h3 .merke { margin-left: auto; max-width: none; white-space: normal; text-align: right; }
+.termin p { padding: 8px 0; border-bottom: 1px solid var(--kant); }
+.termin .sum td { font-weight: 600; border-bottom: 0; }
+.merke.rod { color: var(--rod); }
 
 /* Arkiv */
 .dok { display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 24px; border-bottom: 1px solid var(--kant); text-align: left; font-weight: 500; }

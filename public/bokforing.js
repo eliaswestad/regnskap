@@ -31,4 +31,33 @@ function avled(b) {
   b.belop = b.type === 'inntekt' ? inn : b.type === 'kostnad' ? -kost : debet;
 }
 
-if (typeof module !== 'undefined') module.exports = { r2, MVAKONTO, lagLinjer, avled };
+// MVA-oppgjør per termin (to måneder) for ett år, regnet fra bilagene.
+// Avslutningsbilagene (de som tømmer MVA-kontoene mot 2740) holdes utenfor grunnlaget og brukes bare
+// til å vise om terminen er avsluttet. Krever at avled() er kjørt på bilagene.
+const MVASATS = { '2700': 25, '2701': 15, '2702': 12, '2710': 25, '2711': 15, '2712': 12 };
+const MVAFRIST = ['04-10', '06-10', '08-31', '10-10', '12-10', '02-10'];
+function mvaTerminer(bilag, aar) {
+  const t = MVAFRIST.map((f, i) => ({ nr: i + 1, frist: `${i === 5 ? aar + 1 : aar}-${f}`, slutt: `${aar}-${String(i * 2 + 2).padStart(2, '0')}`,
+    utg: { 25: 0, 15: 0, 12: 0 }, inn: { 25: 0, 15: 0, 12: 0 }, oppgjort: 0 }));
+  for (const b of bilag) {
+    if (+b.dato.slice(0, 4) !== aar) continue;
+    const term = t[(+b.dato.slice(5, 7) - 1) >> 1];
+    const avslutning = b.type === 'mva' && b.linjer.some(l => MVASATS[l.konto]);
+    for (const l of b.linjer) {
+      const sats = MVASATS[l.konto];
+      if (sats && b.type !== 'mva') l.konto < '2710' ? (term.utg[sats] += l.kredit - l.debet) : (term.inn[sats] += l.debet - l.kredit);
+      else if (avslutning && l.konto === '2740') term.oppgjort += l.kredit - l.debet;
+    }
+  }
+  for (const x of t) {
+    for (const s of [25, 15, 12]) { x.utg[s] = r2(x.utg[s]); x.inn[s] = r2(x.inn[s]); }
+    x.utgSum = r2(x.utg[25] + x.utg[15] + x.utg[12]);
+    x.innSum = r2(x.inn[25] + x.inn[15] + x.inn[12]);
+    x.aBetale = r2(x.utgSum - x.innSum); // negativt betyr til gode
+    x.oppgjort = r2(x.oppgjort);
+    x.avsluttet = x.oppgjort !== 0;
+  }
+  return t;
+}
+
+if (typeof module !== 'undefined') module.exports = { r2, MVAKONTO, lagLinjer, avled, mvaTerminer };

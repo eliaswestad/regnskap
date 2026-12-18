@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('fs'), path = require('path');
-const { lagLinjer, avled, r2 } = require('../public/bokforing.js');
+const { lagLinjer, avled, r2, mvaTerminer } = require('../public/bokforing.js');
 
 const sum = (l, felt) => r2(l.reduce((s, x) => s + x[felt], 0));
 const skjema = o => ({ type: 'kostnad', tekst: 'Test', belop: 1250, mvaSats: 25, konto: '6551', betaltFra: '1921', ...o });
@@ -57,4 +57,40 @@ test('Conta-bilagene balanserer og gir kjente årstotaler', { skip: !fs.existsSy
   assert.deepEqual([r2(tot[2023].i), r2(tot[2023].k)], [0, 36638.2]);
   assert.deepEqual([r2(tot[2024].i), r2(tot[2024].k)], [261220, 142051.39]);
   assert.deepEqual([r2(tot[2025].i), r2(tot[2025].k)], [115391, 20691.31]);
+});
+
+const bilag = (dato, linjer) => { const b = { dato, linjer }; avled(b); return b; };
+
+test('MVA per termin: utgående minus inngående, fordelt på riktig termin og sats', () => {
+  const t = mvaTerminer([
+    bilag('2026-01-15', lagLinjer(skjema({ type: 'inntekt', belop: 12500, konto: '3000' }))),
+    bilag('2026-02-28', lagLinjer(skjema({ belop: 1250 }))),
+    bilag('2026-02-10', lagLinjer(skjema({ belop: 1120, mvaSats: 12, konto: '7140' }))),
+    bilag('2026-03-01', lagLinjer(skjema({ belop: 2500 }))),
+    bilag('2025-12-31', lagLinjer(skjema({ belop: 5000 }))),
+  ], 2026);
+  assert.equal(t.length, 6);
+  assert.deepEqual([t[0].utg[25], t[0].inn[25], t[0].inn[12], t[0].aBetale], [2500, 250, 120, 2130]);
+  assert.deepEqual([t[1].innSum, t[1].aBetale, t[1].avsluttet], [500, -500, false]);
+  assert.deepEqual([t[0].frist, t[2].frist, t[5].frist], ['2026-04-10', '2026-08-31', '2027-02-10']);
+});
+
+test('MVA per termin: avslutningsbilag teller ikke i grunnlaget, men markerer terminen som avsluttet', () => {
+  const L = (konto, debet, kredit) => ({ konto, debet, kredit });
+  const t = mvaTerminer([
+    bilag('2026-05-03', lagLinjer(skjema({ type: 'inntekt', belop: 12500, konto: '3000' }))),
+    bilag('2026-06-30', [L('2700', 2500, 0), L('2740', 0, 2500)]),
+    bilag('2026-08-20', [L('2740', 2500, 0), L('1921', 0, 2500)]), // betalingen er ikke en avslutning
+  ], 2026);
+  assert.deepEqual([t[2].utgSum, t[2].aBetale, t[2].oppgjort, t[2].avsluttet], [2500, 2500, 2500, true]);
+  assert.equal(t[3].avsluttet, false);
+});
+
+test('MVA per termin stemmer med Conta sine avslutninger for 2024', { skip: !fs.existsSync(path.join(__dirname, '../data/bilag.json')) }, () => {
+  const { bilag } = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/bilag.json'), 'utf8'));
+  bilag.forEach(avled);
+  for (const t of mvaTerminer(bilag, 2024)) {
+    assert.ok(t.avsluttet, `termin ${t.nr} er avsluttet`);
+    assert.ok(Math.abs(t.aBetale - t.oppgjort) < 1, `termin ${t.nr}: regnet ${t.aBetale}, Conta ${t.oppgjort}`);
+  }
 });
